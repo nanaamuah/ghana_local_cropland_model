@@ -1,0 +1,29 @@
+---
+title: "A local cropland model for Ejura-Sekyedumase District"
+author: "Immanuel Nana Amuah"
+format:
+  html:
+    embed-resources: true
+---
+
+## Summary
+
+A random forest was trained on 100 hand-labelled points, using Sentinel-2 values from three seasons of 2021, and tested on 150 other points. Its accuracy was 0.80, against 0.76 for ESA WorldCover on the same points. The gain is modest, but it suggests that a few local labels and seasonal images can improve on a global map. The input the model mostly relied on was the shortwave infrared band in the dry season.
+
+## Data and method
+
+The labelled points came from the district_cropland project, where each point was marked as cropland (1) or not cropland (0) on high-resolution imagery. Sentinel-2 images were processed in Google Earth Engine and cloudy pixels were removed with Cloud Score+, and a median image was made for three periods of 2021: the dry season (January to February), the main season (May to August) and the late season (September to November). Red, near infrared (NIR), shortwave infrared (SWIR) and NDVI were taken from each, giving 12 values per point.
+
+A random forest with 500 trees was trained in Python and both the model and WorldCover were then checked against the same 150 test points. Accuracy was weighted by the area of each WorldCover class, because the test points were not spread evenly across the district.
+
+## Results
+
+The local model reached an accuracy of 0.80, against 0.76 for WorldCover.
+
+![Importance of each season and band in the random forest](outputs/feature_importance.png){width=65%}
+
+SWIR in the dry season was the most important input, followed by SWIR in the main and late seasons and red in the dry season. This likely reflects bare soil after harvest; in the dry season, cleared fields reflect strongly in SWIR and red, while bush and tree crops stay green. However, importance shows what the model used, not why the classes differ, so this reading should be treated as a likely explanation and not a tested one.
+
+## Limitations and next steps
+
+The model was trained on only 100 points, and a difference of 0.04 on 150 test points is small; it may not hold with another sample. Hence the next steps would be more training points, a confidence interval for the accuracy difference, and a test in a second district to see whether the model carries over.
